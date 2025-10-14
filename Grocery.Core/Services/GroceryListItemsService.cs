@@ -49,11 +49,41 @@ namespace Grocery.Core.Services
             return _groceriesRepository.Update(item);
         }
 
-        public List<BestSellingProducts> GetBestSellingProducts(int topX = 5)
-        {
-            throw new NotImplementedException();
-        }
+ //       public List<BestSellingProducts> GetBestSellingProducts(int topX = 5)
+ //       {
+//            throw new NotImplementedException();
+ //       }
 
+ public List<BestSellingProducts> GetBestSellingProducts(int topX = 5)
+ {
+     var allItems = _groceriesRepository.GetAll();
+     var grouped = allItems
+         .GroupBy(item => item.ProductId)
+         .Select(g => new
+         {
+             ProductId = g.Key,
+             Count = g.Count()
+         })
+         .OrderByDescending(x => x.Count)
+         .Take(topX)
+         .ToList();
+
+     var result = new List<BestSellingProducts>();
+     foreach (var group in grouped)
+     {
+         var product = _productRepository.Get(group.ProductId);
+         if (product != null)
+         {
+             result.Add(new BestSellingProducts
+             {
+                 ProductId = product.Id,
+                 ProductName = product.Name,
+                 TimesSold = group.Count
+             });
+         }
+     }
+     return result;
+ }
         private void FillService(List<GroceryListItem> groceryListItems)
         {
             foreach (GroceryListItem g in groceryListItems)
