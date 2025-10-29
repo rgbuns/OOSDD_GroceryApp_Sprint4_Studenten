@@ -75,11 +75,13 @@ namespace Grocery.Core.Services
          if (product != null)
          {
              result.Add(new BestSellingProducts
-             {
-                 ProductId = product.Id,
-                 ProductName = product.Name,
-                 TimesSold = group.Count
-             });
+             (
+                 product.Id,
+                 product.Name,
+                 product.Stock,
+                 group.Count,
+                     0
+             ));
          }
      }
      return result;
