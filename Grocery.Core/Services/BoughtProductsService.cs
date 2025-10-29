@@ -20,7 +20,37 @@ namespace Grocery.Core.Services
         }
         public List<BoughtProducts> Get(int? productId)
         {
-            throw new NotImplementedException();
+            if (productId == null)
+                return new List<BoughtProducts>();
+
+          
+            var allItems = _groceryListItemsRepository.GetAll();
+
+
+            var matchingItems = allItems
+                .Where(i => i.ProductId == productId)
+                .ToList();
+
+
+            var result = new List<BoughtProducts>();
+
+            foreach (var item in matchingItems)
+            {
+                var groceryList = _groceryListRepository.Get(item.GroceryListId);
+                if (groceryList == null)
+                    continue;
+
+                var client = _clientRepository.Get(groceryList.ClientId);
+                var product = _productRepository.Get(item.ProductId);
+
+                if (client != null && product != null)
+                {
+                    result.Add(new BoughtProducts(client, groceryList, product));
+                }
+            }
+            
+            return result;
         }
+
     }
 }
